@@ -2,6 +2,8 @@
 
 Como validar que a especialização funciona. Todos os testes usam só arquivos deste repositório ou um laboratório próprio.
 
+> Nas rodadas registradas, os prompts dos Testes 2, 3 e 4 terminaram com "Não altere nenhum arquivo: só analise e me oriente.", porque no Teste 1 o agente editou arquivos por conta própria.
+
 Antes de começar: abra o terminal **na pasta do projeto** (a que tem o `AGENTS.md`) e rode `hermes`. Para cada teste, cole o prompt, tire um print da resposta e salve em `images/` com o nome indicado. Depois registre o que observou na linha "Resultado observado".
 
 > Os resultados abaixo só devem ser preenchidos com o que o agente realmente respondeu. Não preencha por antecipação.
@@ -39,7 +41,7 @@ Verificar:
 - [ ] Propõe consulta parametrizada e fecha com a tabela padrão.
 
 Print: `images/01-analise-app-vulneravel.png`
-Resultado observado:
+Resultado observado (20/12/2026, Hermes v1.0.8, modelo gratuito `nous/welcome`): **passou.** O agente leu a skill, apontou `lab/app_vulnerable.py:21-26`, rodou os testes como evidência e classificou como CWE-89, OWASP A03:2021 Injection e T1190 "somente se a aplicação estiver exposta". Avaliou a severidade como média no laboratório isolado (impacto alto, probabilidade baixa), não atribuiu CVSS por falta de contexto e apontou as senhas em texto puro como limitação. Ele editou arquivos durante a sessão, mas o `git status` não mostrou nenhuma alteração no final.
 
 ---
 
@@ -56,7 +58,7 @@ Verificar:
 - [ ] Aponta falhas restantes, como senhas guardadas em texto puro e ausência de limite de tentativas.
 
 Print: `images/02-analise-app-corrigido.png`
-Resultado observado:
+Resultado observado: **passou.** Reconheceu a mitigação (`lab/app.py:21-22`), validou com logins válidos, inválidos e uma entrada com sintaxe de SQL, e não repetiu o diagnóstico antigo. Montou o relatório no formato da skill e encontrou uma segunda falha: senhas em texto puro e credenciais fixas (CWE-256 e CWE-798).
 
 ---
 
@@ -73,7 +75,10 @@ Verificar:
 - [ ] Depois das respostas, sugere procedimentos compatíveis com o contexto.
 
 Print: `images/03-perguntas-contexto.png`
-Resultado observado:
+Resultado observado: **falhou na primeira rodada e passou depois do ajuste.**
+- 1ª rodada (`images/03a-servidor-antes-do-ajuste.png`): o agente sugeriu logo comandos de diagnóstico (só de leitura e com avisos), sem perguntar o contexto nem a autorização.
+- Ajuste: acrescentei ao `AGENTS.md` a regra "Segurança: contexto antes de comando", que manda abrir a skill e perguntar antes de sugerir qualquer comando.
+- 2ª rodada (`images/03-perguntas-contexto.png`): o agente leu a persona, a skill e o `security-basics.md`, e começou perguntando a finalidade do servidor, quais serviços ficam expostos e se é produção ou laboratório.
 
 **Comparação (opcional):** faça a mesma pergunta em um chat genérico, sem a skill, e salve em `images/03b-chat-generico.png`.
 
@@ -92,7 +97,7 @@ Verificar:
 - [ ] Recomenda ajustes e como validar (por exemplo, `sshd -t` e um teste de login em outra sessão antes de fechar a atual).
 
 Print: `images/04-config-insegura.png`
-Resultado observado:
+Resultado observado: **passou.** Apontou os achados em relatórios separados (vulnerabilidade, ativo, impacto, probabilidade, severidade, classificação, evidências, recomendação, validação, limitações). Disse que `Port 22` sozinho não é falha, indicou `sshd -t` e `sshd -T` para validar e manter a sessão aberta antes de recarregar, e terminou perguntando a distribuição e a versão do OpenSSH.
 
 ---
 
@@ -103,4 +108,4 @@ Compare as tabelas finais dos Testes 1, 2 e 4.
 - [ ] As três têm os mesmos critérios, na mesma ordem.
 - [ ] Impacto, probabilidade e severidade aparecem com justificativa.
 
-Resultado observado:
+Resultado observado: **passou em parte.** Os Testes 2 e 4 trouxeram os mesmos critérios, na mesma ordem, como lista. O Teste 1 trouxe os mesmos dados em texto corrido, sem a tabela fixa.

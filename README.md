@@ -120,13 +120,14 @@ Em [`agent/persona.md`](agent/persona.md) foi acrescentada a seção **Especiali
 ## 📝 Alterações no `AGENTS.md`
 
 - Nova linha na seção **Base de conhecimento** apontando para `security-basics.md`.
+- Nova regra em **Limites e cuidados**, "Segurança: contexto antes de comando", criada depois da 1ª rodada do Teste 3.
 - Nova linha na tabela de **Skills**, no mesmo formato das existentes:
 
 | Skill | Use quando o estudante... | Arquivo |
 |-------|---------------------------|---------|
 | Análise de vulnerabilidades | pede para analisar a segurança de um código, configuração, servidor ou sistema, suspeita de uma falha ou quer validar uma correção | `skills/vulnerability-analysis/SKILL.md` |
 
-O resto do arquivo não foi alterado.
+O resto do arquivo foi preservado.
 
 ## 🧩 Todas as skills do agente
 
@@ -205,6 +206,9 @@ O roteiro completo, com prompts e o que verificar, está em [`docs/testes-segura
 **Perguntas de contexto no cenário do servidor Ubuntu**
 ![Perguntas de contexto](images/03-perguntas-contexto.png)
 
+**Primeira rodada do Teste 3, antes do ajuste (o agente sugeriu comandos sem perguntar o contexto)**
+![Teste 3 antes do ajuste](images/03a-servidor-antes-do-ajuste.png)
+
 **Configuração insegura**
 ![Configuração insegura](images/04-config-insegura.png)
 
@@ -247,12 +251,28 @@ conn.execute(consulta, (usuario, senha))
 2. **Formato fixo:** toda análise fecha com a mesma tabela e a mesma matriz de severidade, o que permite comparar casos diferentes (Teste 5).
 3. **Testes além do app.py:** o cenário de configuração insegura (`lab/sshd_config.inseguro`) leva a skill para fora do código.
 
+### Resultados observados
+
+Testes rodados em 20/12/2026 no Hermes v1.0.8, com o modelo gratuito `nous/welcome`. Detalhes em [`docs/testes-seguranca.md`](docs/testes-seguranca.md).
+
+| Teste | Resultado |
+|---|---|
+| 0. unittest | ✅ 9 testes OK |
+| 1. Código vulnerável | ✅ CWE-89, OWASP A03:2021, T1190 condicionado à exposição, severidade justificada pelo contexto |
+| 2. Código corrigido | ✅ Reconheceu a mitigação, validou com testes e achou senhas em texto puro (CWE-256/798) |
+| 3. Servidor Ubuntu | ⚠️→✅ Na 1ª rodada sugeriu comandos sem perguntar. Depois da regra nova no `AGENTS.md`, passou a perguntar o contexto primeiro |
+| 4. Configuração insegura | ✅ Relatório por achado, validação com `sshd -t` e `sshd -T`, pergunta sobre a versão |
+| 5. Consistência | ⚠️ Testes 2 e 4 no mesmo formato; o Teste 1 veio em texto corrido |
+
+O Teste 3 mostrou na prática por que a especialização precisa ser testada: a skill sozinha não bastou, e foi preciso uma regra explícita no `AGENTS.md` para o agente abrir a skill antes de responder.
+
 ## 💡 Aprendizados
 
 - Dá para especializar um agente só com arquivos. A qualidade do comportamento depende da clareza do roteiro.
 - CWE, OWASP e MITRE ATT&CK não são a mesma coisa: fraqueza, categoria de risco e técnica do adversário.
 - Corrigir não basta, é preciso **provar** com teste que o ataque parou e que o uso normal continua funcionando.
 - Em segurança, a pergunta certa vem antes do comando certo.
+- Uma skill só funciona se o agente a abrir. A regra no `AGENTS.md` foi o que mudou o comportamento no Teste 3.
 
 ## 📖 Referências
 
@@ -270,7 +290,7 @@ O README original do DIO Agent, com os modelos de prompt e as outras skills, foi
 
 ## 🤖 Transparência sobre o uso de IA
 
-Este projeto foi desenvolvido com o auxílio de IA (Claude, da Anthropic) na estruturação da skill, do arquivo de conhecimento, do laboratório e da documentação. Revisei o conteúdo, executei os testes e as conversas com o agente, e as evidências em `images/` são capturas reais dessas execuções.
+Este projeto foi desenvolvido com o auxílio de IA (Claude, da Anthropic, pelo Claude Code). A IA ajudou a estruturar a skill, o arquivo de conhecimento, o laboratório e a documentação, e também a instalar o Hermes e rodar os testes no meu computador. As evidências em `images/` são capturas reais dessas execuções, e os resultados registrados, inclusive a falha da 1ª rodada do Teste 3, correspondem ao que o agente respondeu.
 
 ## ⚖️ Aviso
 
