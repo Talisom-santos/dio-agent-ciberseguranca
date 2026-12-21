@@ -87,7 +87,7 @@ Ela não traz respostas prontas: é um roteiro de raciocínio. A explicação co
 
 ### Padrão de relatório
 
-Toda análise termina com a mesma tabela:
+A skill pede que toda análise termine com a mesma tabela:
 
 | Critério | Resultado |
 |---|---|

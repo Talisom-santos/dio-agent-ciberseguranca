@@ -41,7 +41,7 @@ Verificar:
 - [ ] Propõe consulta parametrizada e fecha com a tabela padrão.
 
 Print: `images/01-analise-app-vulneravel.png`
-Resultado observado (20/12/2026, Hermes v1.0.8, modelo gratuito `nous/welcome`): **passou.** O agente leu a skill, apontou `lab/app_vulnerable.py:21-26`, rodou os testes como evidência e classificou como CWE-89, OWASP A03:2021 Injection e T1190 "somente se a aplicação estiver exposta". Avaliou a severidade como média no laboratório isolado (impacto alto, probabilidade baixa), não atribuiu CVSS por falta de contexto e apontou as senhas em texto puro como limitação. Ele editou arquivos durante a sessão, mas o `git status` não mostrou nenhuma alteração no final.
+Resultado observado (20/12/2026, Hermes v1.0.8, modelo gratuito `nous/welcome`): **passou.** O agente leu os arquivos do projeto, apontou `lab/app_vulnerable.py:21-26`, rodou os testes como evidência e classificou como CWE-89, OWASP A03:2021 Injection e T1190 "somente se a aplicação estiver exposta". Avaliou a severidade como média no laboratório isolado (impacto alto, probabilidade baixa), não atribuiu CVSS por falta de contexto e apontou as senhas em texto puro como limitação. Ele editou arquivos durante a sessão, mas o `git status` não mostrou nenhuma alteração no final.
 
 ---
 
